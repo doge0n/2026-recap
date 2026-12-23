@@ -99,7 +99,7 @@ body.green{background:var(--green)}#last{background:var(--green)}#last h2{font-s
 <div id="after"><div class="nav"><button id="again">← back</button><button class="tag" id="save" hidden>SAVE</button><button class="tag" id="look">VIEW</button><button class="tag" id="more">NEXT →</button></div><p id="how" role="status" style="font-size:14px">tap a photo to zoom, hold to save</p></div></section>
 <style>
 #last{gap:10px;overflow:hidden}
-#santa{width:min(94vw,calc(var(--vh)*66),460px);overflow:visible;display:block;flex:none}
+#santa{width:min(94vw,calc(var(--vh)*53),460px);overflow:visible;display:block;flex:none}
 #santa g,#santa image{transform-box:fill-box}
 #san{animation:walk 1.7s ease-out both}
 @keyframes walk{0%{transform:translate(-120%,0) rotate(-3deg)}20%{transform:translate(-88%,-9px) rotate(3deg)}40%{transform:translate(-60%,0) rotate(-3deg)}60%{transform:translate(-34%,-9px) rotate(3deg)}80%{transform:translate(-12%,0) rotate(-2deg)}100%{transform:none}}
@@ -110,11 +110,11 @@ body.green{background:var(--green)}#last{background:var(--green)}#last h2{font-s
 #present{transform-origin:50% 100%;transform:scale(.1);opacity:0;transition:transform 1.1s cubic-bezier(.2,1.35,.4,1) .3s,opacity .15s .3s}
 #rays{opacity:0;transform-origin:50% 100%;transform:scale(.3);transition:transform .7s .2s,opacity .3s .2s}
 #last h2,#day{visibility:hidden;opacity:0;transition:opacity .6s 1s}
-#day{font-weight:600;font-size:18px}
+#to{display:block}#day{font-weight:600;font-size:18px}
 .got #gift{animation:none;cursor:default}.got #lid{transform:translate(34px,-70px) rotate(70deg);opacity:0}
 .got #present{transform:none;opacity:1}.got #rays{transform:none;opacity:1}.got h2,.got #day{visibility:visible!important;opacity:1!important}
 </style>
-<section id="last" hidden><h2 tabindex="-1">MERRY CHRISTMAS</h2><p id="day">2026年 12月 25日</p>
+<section id="last" hidden><h2 tabindex="-1">MERRY CHRISTMAS<span id="to"></span></h2><p id="day">2026年 12月 25日</p>
 <svg id="santa" viewBox="0 0 360 440" role="img" aria-label="Santa holding out a gift"><g id="san">
 <ellipse cx="125" cy="432" rx="96" ry="8" fill="#0004"/>
 <path d="M72 396H118V430H58Q56 412 72 412ZM132 396H178V412Q194 412 192 430H132Z" fill="#17100f"/>
@@ -234,7 +234,7 @@ $('zx').onclick=$('prevout').onclick=toOut;$('look').onclick=()=>zoom(S.findInde
 $('png').onclick=e=>{const r=$('png').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1200,y=(e.clientY-r.top)/r.height*1800,i=POS.findIndex(([a,b])=>Math.abs(x-a)<122&&Math.abs(y-b)<134);if(!busy&&i>=0&&full(S[i]))zoom(i)};
 /* santa's gift: the print they just made */
 $('unwrap').onclick=$('gift').onclick=()=>{if($('last').classList.contains('got'))return;$('last').classList.add('got');$('unwrap').hidden=true;heavy=performance.now()+10000;$('last').querySelector('h2').focus({preventScroll:true})};
-$('again').onclick=()=>show('booth');$('more').onclick=async()=>{$('flash').style.opacity=1;await wait(500);$('last').classList.remove('got');$('unwrap').hidden=false;$('present').setAttribute('href',url);show('last');$('flash').style.opacity=0};
+$('again').onclick=()=>show('booth');$('more').onclick=async()=>{$('flash').style.opacity=1;await wait(500);$('last').classList.remove('got');$('unwrap').hidden=false;$('present').setAttribute('href',url);const who=$('name').value.trim().replace(/['’]s$/i,'').toUpperCase();$('to').textContent=who?who+'!':'';show('last');$('flash').style.opacity=0};
 if(!window.claude&&self===top){$('save').hidden=false;$('save').onclick=async()=>{const f=typeof File==='function'?new File([blob],'2026-recap.jpg',{type:'image/jpeg'}):null;
  if(f&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')$('how').textContent='hold the photo to save'}return}
  const a=document.createElement('a');a.href=url;a.download='2026-recap.jpg';document.body.append(a);a.click();a.remove()}}
