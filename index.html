@@ -91,12 +91,12 @@ label.tag.b{padding:11px 26px 8px}#name:focus,#word:focus{outline:0;border-botto
 .feed img{width:100%;display:block}
 .feed.run img{animation:feed 3.6s linear both}
 @keyframes feed{0%{transform:translateY(-101%)}18%,24%{transform:translateY(-78%)}42%,48%{transform:translateY(-52%)}66%,72%{transform:translateY(-26%)}100%{transform:none}}
-#after .nav{gap:4px}#after .nav button{padding-left:15px;padding-right:15px}
+#after .nav{gap:4px}#after .nav button{padding-left:11px;padding-right:11px;white-space:nowrap}
 #after{display:grid;gap:4px;justify-items:center}
 body.green{background:var(--green)}#last{background:var(--green)}#last h2{font-size:clamp(29px,9vw,44px);white-space:nowrap}
 </style>
 <section id="out" hidden><div class="slot"></div><div class="feed" id="feed"><img id="png" alt="your printed 2026 recap"></div>
-<div id="after"><div class="nav"><button id="again">back</button><button class="tag" id="save" hidden>SAVE</button><button class="tag" id="look">VIEW</button><button class="tag" id="more" hidden>NEXT</button></div><p id="how" role="status" style="font-size:14px">tap a photo to zoom, hold to save</p></div></section>
+<div id="after"><div class="nav"><button id="again">← back</button><button class="tag" id="save" hidden>SAVE</button><button class="tag" id="look">VIEW</button><button class="tag" id="more">NEXT →</button></div><p id="how" role="status" style="font-size:14px">tap a photo to zoom, hold to save</p></div></section>
 <style>
 #last{gap:10px;overflow:hidden}
 #santa{width:min(94vw,calc(var(--vh)*66),460px);overflow:visible;display:block;flex:none}
@@ -214,7 +214,7 @@ async function make(){
  x.fillStyle='#0f3b2a';x.font='92px '+SH;x.fillText(sign(),600,1704,1080);
  blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.93));URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('png').src=url;await $('png').decode()}
 $('print').onclick=async()=>{if(busy)return;busy=true;$('msg').textContent='';const all=n()===12;
- try{await make();$('flash').style.transition='none';$('flash').style.opacity=1;$('after').style.visibility='hidden';$('more').hidden=!all;$('feed').classList.remove('run');show('out');void $('feed').offsetWidth;$('feed').classList.add('run');await wait(90);$('flash').style.transition='';$('flash').style.opacity=0;await wait(3700);if(all)heavy=performance.now()+9000;$('after').style.visibility=''}
+ try{await make();$('flash').style.transition='none';$('flash').style.opacity=1;$('after').style.visibility='hidden';$('feed').classList.remove('run');show('out');void $('feed').offsetWidth;$('feed').classList.add('run');await wait(90);$('flash').style.transition='';$('flash').style.opacity=0;await wait(3700);if(all)heavy=performance.now()+9000;$('after').style.visibility=''}
  catch{show('booth');$('msg').textContent='print failed, tap again'}busy=false};
 /* zoom viewer: whole photo, swipe by month, tap to enlarge */
 const reel=$('reel'),at=()=>Math.round(reel.scrollLeft/Math.max(1,reel.clientWidth)),list=()=>[...reel.children];
@@ -245,5 +245,5 @@ open.then(async d=>{db=d;if(!d){$('msg').textContent='photos are not kept here, 
 }
 </script></body></html>
 <style>#booth{position:relative}.by{position:absolute;right:14px;bottom:12px;font-size:14px;line-height:1;z-index:7}section>.snd{right:auto;left:4px}</style>
-<script>for(const i of ['door','who','booth','out','last']){const p=document.createElement('p');p.className='by';p.textContent='@Dogeon';document.getElementById(i).append(p)}</script>
+<script>for(const i of ['door','who','booth','out','last']){const p=document.createElement('p');p.className='by';p.textContent='@dogeon';document.getElementById(i).append(p)}</script>
 <script src="sound.js"></script>
