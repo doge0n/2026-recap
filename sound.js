@@ -54,11 +54,13 @@ const fx = {
     [[0.1, 0.65], [0.86, 1.51], [1.73, 2.38], [2.6, 3.55]].forEach(([a, b]) => { for (let x = a; x < b; x += 0.05) { hiss(t + x, 0.03, 0.16, 1100); tone(95, t + x, 0.05, 0.07, 'sawtooth') } });
     tone(1568, t + 3.7, 0.9, 0.16); tone(2093, t + 3.85, 1.2, 0.16) },
   sleigh() { const t = now(); for (let i = 0; i < 16; i++) { const a = i % 2 ? 0.6 : 1; hiss(t + i * 0.17, 0.1, 0.12 * a, 7000, 'highpass'); [4200, 5300, 6400].forEach(f => tone(f + Math.random() * 90, t + i * 0.17, 0.16, 0.03 * a)) } },
+  bloom() { const t = now(); hiss(t, 0.7, 0.16, 2600); hiss(t + 0.35, 0.5, 0.1, 3800); for (let i = 0; i < 18; i++) tone(hz(74 + [0, 2, 4, 7, 9][i % 5] + 12 * (i / 6 | 0)), t + 0.95 + i * 0.11, 0.5, 0.07) },
   gift() { const t = now(); hiss(t, 0.09, 0.4, 900); [67, 71, 74, 79, 83, 86, 91].forEach((m, i) => box(m, t + 0.12 + i * 0.075, 0.18)) }
 };
 const seen = id => !$(id).hidden, ready = () => ctx && on;
 function music() {
   if (!ready()) return;
+  if (seen('bloom')) return play(WISH, 0.2, 0.6);
   if (!seen('last')) { if (!seen('door')) play(NIGHT, 0.3, 0.5) }
   else if ($('last').classList.contains('got')) play(WISH, 1.1, 0.6);
   else stop();
@@ -87,14 +89,14 @@ document.addEventListener('click', e => {
 }, true);
 document.addEventListener('visibilitychange', () => { if (ctx && on) document.hidden ? ctx.suspend() : ctx.resume() });
 const watch = (el, what, f) => new MutationObserver(f).observe(el, what);
-document.querySelectorAll('section').forEach(s => watch(s, { attributes: true, attributeFilter: ['hidden'] }, () => { if (s.id === 'last' && seen('last') && ready()) fx.sleigh(); music() }));
+document.querySelectorAll('section').forEach(s => watch(s, { attributes: true, attributeFilter: ['hidden'] }, () => { if (s.id === 'last' && seen('last') && ready() && !$('last').classList.contains('got')) fx.sleigh(); if (s.id === 'bloom' && seen('bloom') && ready()) fx.bloom(); music() }));
 watch($('last'), { attributes: true, attributeFilter: ['class'] }, () => { if (ready() && $('last').classList.contains('got')) { fx.gift(); music() } });
 watch($('feed'), { attributes: true, attributeFilter: ['class'] }, () => { if (ready() && $('feed').classList.contains('run')) fx.print() });
 let had = parseInt($('count').textContent) || 0;
 watch($('count'), { childList: true, characterData: true, subtree: true }, () => { const k = parseInt($('count').textContent) || 0; if (k > had && ready() && !seen('door')) fx.photo(); had = k });
 const css = document.createElement('style');
-css.textContent = '.snd{font-size:14px;min-width:52px;white-space:nowrap}section>.snd{position:absolute;right:4px;bottom:2px;z-index:8}#door,#who,#out,#last{position:relative}#booth .snd{margin-left:auto}';
+css.textContent = '.snd{font-size:14px;min-width:52px;white-space:nowrap}section>.snd{position:absolute;right:4px;bottom:2px;z-index:8}#door,#who,#out,#last,#bloom{position:relative}#booth .snd{margin-left:auto}';
 document.head.append(css);
 const make = () => { const b = document.createElement('button'); b.type = 'button'; b.className = 'snd'; return b };
-if (AC) { ['door', 'who', 'out', 'last'].forEach(i => $(i).append(make())); $('count').before(make()); label() }
+if (AC) { ['door', 'who', 'out', 'last', 'bloom'].forEach(i => $(i).append(make())); $('count').before(make()); label() }
 }
