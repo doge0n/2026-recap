@@ -79,10 +79,11 @@ label.tag.b{padding:11px 26px 8px}#name:focus,#word:focus{outline:0;border-botto
 #word::placeholder{color:#fff4e4d9;opacity:1}
 .nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;align-items:center}.nav button{min-width:52px}
 </style>
-<section id="edit" hidden><p id="mon" tabindex="-1"></p><h2>what was your best moment?</h2>
+<style>#edit{position:relative;gap:8px}#edit h2{font-size:clamp(20px,6.2vw,28px);white-space:nowrap}#eback{position:absolute;left:4px;top:6px;z-index:7}.pic img{position:absolute}#zr{display:flex;align-items:center;gap:10px;width:min(270px,76vw);min-height:44px;font-size:22px}#zs{flex:1;height:44px;margin:0;accent-color:#fff4e4}</style>
+<section id="edit" hidden><button id="eback">← back</button><p id="mon" tabindex="-1"></p><h2>what was your best moment?</h2>
 <div class="big"><div id="prev"></div><input id="cap" maxlength="14" placeholder="caption" aria-label="caption"></div>
 <div class="nav"><input class="file" id="one" type="file" accept="image/*"><label class="b tag" id="pick" for="one">PHOTO</label><button id="clear">clear</button></div>
-<input id="word" maxlength="8" placeholder="or one word" aria-label="or one word"><p id="emsg" role="status" style="font-size:14px;min-height:20px"></p>
+<input id="word" maxlength="8" placeholder="or one word" aria-label="or one word"><div id="zr" hidden><span aria-hidden="true">−</span><input id="zs" type="range" min="1" max="3" step="0.01" value="1" aria-label="photo size"><span aria-hidden="true">+</span></div><p id="emsg" role="status" style="font-size:14px;min-height:20px"></p>
 <div class="nav"><button id="back" aria-label="previous month">←</button><button id="ok">DONE</button><button id="next" aria-label="next month">→</button></div></section>
 <style>
 #out{gap:14px;justify-content:flex-start;padding-top:22px}
@@ -180,23 +181,30 @@ $('enter').onclick=$('go').onclick=enter;
 $('f').onsubmit=e=>{e.preventDefault();$('name').blur();keep('name',$('name').value.trim());draw();show('booth')};
 $('sig').onclick=()=>show('who');
 /* booth */
-function pic(m,i){const d=document.createElement('div');d.className='pic';if(m.img){const e=new Image;e.src=m.img;e.alt='';e.draggable=false;e.style.objectPosition=`${(m.x??.5)*100}% ${(m.y??.5)*100}%`;d.append(e)}else{const e=document.createElement('span');if(m.word){d.className+=' w';e.textContent=m.word}else{e.className='no';e.textContent='+'}d.append(e)}return d}
+const place=(e,m)=>{const z=m.z||1,x=m.x??.5,y=m.y??.5,s=e.style;s.width=s.height=z*100+'%';s.left=-(z-1)*x*100+'%';s.top=-(z-1)*y*100+'%';s.objectPosition=x*100+'% '+y*100+'%'};
+function pic(m,i){const d=document.createElement('div');d.className='pic';if(m.img){const e=new Image;e.src=m.img;e.alt='';e.draggable=false;place(e,m);d.append(e)}else{const e=document.createElement('span');if(m.word){d.className+=' w';e.textContent=m.word}else{e.className='no';e.textContent='+'}d.append(e)}return d}
 function draw(){const k=n();$('sig').textContent=sign();$('count').textContent=k+'/12';$('print').disabled=!k;
  fill($('cards'),...S.map((m,i)=>{const b=document.createElement('button'),t=document.createElement('b'),[x,y,r]=POS[i];b.className='p';b.style.cssText=`left:${(x-80)/10.4}%;top:${(y-45)/15.1}%;--r:${r}deg`;t.textContent=i+1+'月';b.setAttribute('aria-label',`${i+1}月 ${full(m)?m.cap||m.word||'photo':'empty'}`);b.append(pic(m,i),t);b.onclick=()=>edit(i);return b}))}
 const put=i=>{keep(i,S[i]);draw()};
 async function shrink(f){const u=URL.createObjectURL(f);try{const e=new Image;e.src=u;await e.decode();const s=Math.min(1,1100/Math.min(e.naturalWidth,e.naturalHeight)),c=document.createElement('canvas');c.width=e.naturalWidth*s;c.height=e.naturalHeight*s;c.getContext('2d').drawImage(e,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.86)}finally{URL.revokeObjectURL(u)}}
-$('many').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let ok=0,bad=0;for(const f of fs){const i=S.findIndex(m=>!full(m));if(i<0)break;$('msg').textContent=`${i+1}月 …`;try{const img=await shrink(f);S[i]={...S[i],img,x:.5,y:.5};put(i);ok++}catch{bad++}}if(fs.length)$('msg').textContent=`${ok} added`+(bad?`, ${bad} could not open`:'')+(fs.length>ok+bad?', tree is full':'')};
+$('many').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let ok=0,bad=0;for(const f of fs){const i=S.findIndex(m=>!full(m));if(i<0)break;$('msg').textContent=`${i+1}月 …`;try{const img=await shrink(f);S[i]={...S[i],img,x:.5,y:.5,z:1};put(i);ok++}catch{bad++}}if(fs.length)$('msg').textContent=`${ok} added`+(bad?`, ${bad} could not open`:'')+(fs.length>ok+bad?', tree is full':'')};
 /* edit */
-function preview(){const m=S[cur];fill($('prev'),pic(m,cur));$('emsg').textContent=m.img?'drag to move':'';$('word').hidden=!!m.img;$('clear').style.visibility=full(m)||m.cap?'visible':'hidden'}
-function edit(i){cur=(i+12)%12;const m=S[cur];$('mon').textContent=cur+1+'月';$('cap').value=m.cap||'';$('word').value=m.word||'';preview();show('edit');$('mon').focus({preventScroll:true})}
-$('back').onclick=()=>edit(cur-1);$('next').onclick=()=>edit(cur+1);$('ok').onclick=()=>show('booth');
-$('one').onchange=async e=>{const f=e.target.files[0],i=cur;e.target.value='';if(!f)return;$('emsg').textContent='…';try{const img=await shrink(f);S[i]={...S[i],img,x:.5,y:.5};put(i);if(i===cur)preview()}catch{$('emsg').textContent='could not open, try a JPG or PNG'}};
+function preview(){const m=S[cur];fill($('prev'),pic(m,cur));$('emsg').textContent=m.img?'pinch to zoom, drag to move':'';$('word').hidden=!!m.img;$('zr').hidden=!m.img;$('zs').value=m.z||1;$('clear').style.visibility=full(m)||m.cap?'visible':'hidden'}
+function edit(i){cur=(i+12)%12;const m=S[cur];$('mon').textContent=cur+1+'月';$('cap').value=m.cap||'';$('word').value=m.word||'';preview();show('edit');try{if(!history.state?.e)history.pushState({e:1},'')}catch{}$('mon').focus({preventScroll:true})}
+$('back').onclick=()=>edit(cur-1);$('next').onclick=()=>edit(cur+1);$('ok').onclick=$('eback').onclick=()=>show('booth');addEventListener('popstate',()=>{if(!$('edit').hidden)show('booth')});
+$('one').onchange=async e=>{const f=e.target.files[0],i=cur;e.target.value='';if(!f)return;$('emsg').textContent='…';try{const img=await shrink(f);S[i]={...S[i],img,x:.5,y:.5,z:1};put(i);if(i===cur)preview()}catch{$('emsg').textContent='could not open, try a JPG or PNG'}};
 $('word').oninput=e=>{S[cur].word=e.target.value.trim();put(cur);preview()};$('cap').oninput=e=>{S[cur].cap=e.target.value.trim();put(cur)};
 $('clear').onclick=()=>{S[cur]={};put(cur);$('word').value=$('cap').value='';preview()};
-let drag=null;
-$('prev').onpointerdown=e=>{const g=$('prev').querySelector('img');if(!g)return;const b=g.clientWidth,s=b/Math.min(g.naturalWidth,g.naturalHeight),m=S[cur];drag={X:e.clientX,Y:e.clientY,x:m.x??.5,y:m.y??.5,w:g.naturalWidth*s-b,h:g.naturalHeight*s-b,g};$('prev').setPointerCapture(e.pointerId)};
-$('prev').onpointermove=e=>{if(!drag)return;const c=v=>Math.min(1,Math.max(0,v)),m=S[cur];if(drag.w>1)m.x=c(drag.x-(e.clientX-drag.X)/drag.w);if(drag.h>1)m.y=c(drag.y-(e.clientY-drag.Y)/drag.h);drag.g.style.objectPosition=`${(m.x??.5)*100}% ${(m.y??.5)*100}%`};
-$('prev').onpointerup=$('prev').onpointercancel=()=>{if(drag){drag=null;put(cur)}};
+let drag=null;const pts=new Map(),lim=(v,a,b)=>Math.min(b,Math.max(a,v)),two=()=>{const [a,b]=[...pts.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])||1};
+const shot=()=>$('prev').querySelector('img');
+function grab(){const g=shot();drag=null;if(!g||!pts.size)return;const m=S[cur],b=g.parentNode.clientWidth,z=m.z||1,s=b/Math.min(g.naturalWidth,g.naturalHeight)*z;
+ if(pts.size>1)drag={d:two(),z};else{const [X,Y]=[...pts.values()][0];drag={X,Y,x:m.x??.5,y:m.y??.5,w:g.naturalWidth*s-b,h:g.naturalHeight*s-b}}}
+$('prev').onpointerdown=e=>{if(!shot()||pts.size>1)return;pts.set(e.pointerId,[e.clientX,e.clientY]);try{$('prev').setPointerCapture(e.pointerId)}catch{}grab()};
+$('prev').onpointermove=e=>{if(!pts.has(e.pointerId)||!drag)return;pts.set(e.pointerId,[e.clientX,e.clientY]);const m=S[cur],g=shot();if(!g)return;
+ if(drag.d){m.z=lim(drag.z*two()/drag.d,1,3);$('zs').value=m.z}else{if(drag.w>1)m.x=lim(drag.x-(e.clientX-drag.X)/drag.w,0,1);if(drag.h>1)m.y=lim(drag.y-(e.clientY-drag.Y)/drag.h,0,1)}place(g,m)};
+$('prev').onpointerup=$('prev').onpointercancel=e=>{if(!pts.delete(e.pointerId))return;if(pts.size)grab();else{drag=null;put(cur)}};
+$('prev').addEventListener('gesturestart',e=>e.preventDefault());
+$('zs').oninput=e=>{const g=shot();if(g){S[cur].z=+e.target.value;place(g,S[cur])}};$('zs').onchange=()=>put(cur);
 /* print, 1200x1800 = 4x6 */
 let blob=null,url='';
 const img=s=>new Promise((r,j)=>{const e=new Image;e.onload=()=>r(e);e.onerror=j;e.src=s});
@@ -209,7 +217,7 @@ async function make(){
  x.save();x.translate(512,42);x.scale(1.77,1.77);x.fillStyle='#fff4e4';x.fill(new Path2D($('star').getAttribute('d')));x.restore();
  x.textAlign='center';x.textBaseline='middle';
  for(let i=0;i<12;i++){const m=S[i],[px,py,r]=POS[i];x.save();x.translate(px,py);x.rotate(r*Math.PI/180);x.shadowColor='#5a00058c';x.shadowBlur=22;x.shadowOffsetY=9;x.fillStyle='#fff4e4';x.fillRect(-113,-129,226,258);x.shadowColor='transparent';x.fillStyle=m.word&&!m.img?'#0f3b2a':'#17100f';x.fillRect(-99,-115,198,198);
-  if(m.img){const e=await img(m.img),k=Math.min(e.width,e.height);x.drawImage(e,(e.width-k)*(m.x??.5),(e.height-k)*(m.y??.5),k,k,-99,-115,198,198)}else if(m.word){x.fillStyle='#fff4e4';x.font='46px '+SH;x.fillText(m.word,0,-14,182)}
+  if(m.img){const e=await img(m.img),k=Math.min(e.width,e.height)/(m.z||1);x.drawImage(e,(e.width-k)*(m.x??.5),(e.height-k)*(m.y??.5),k,k,-99,-115,198,198)}else if(m.word){x.fillStyle='#fff4e4';x.font='46px '+SH;x.fillText(m.word,0,-14,182)}
   x.fillStyle='#17100f';x.font='600 27px '+TX;x.fillText(`${i+1}月${m.cap?'  '+m.cap:''}`,0,108,208);x.restore()}
  x.fillStyle='#0f3b2a';x.font='92px '+SH;x.fillText(sign(),600,1704,1080);
  blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.93));URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('png').src=url;await $('png').decode()}
@@ -222,7 +230,7 @@ const unzoom=b=>{const g=b.querySelector('img');b.classList.remove('z');b.style.
 function tick(){const i=at(),a=list();if(!a[i])return;$('zm').textContent=a[i].dataset.m;$('zb').style.visibility=i?'visible':'hidden';$('zn').style.visibility=i<a.length-1?'visible':'hidden';a.forEach((x,j)=>{const b=x.querySelector('.z');if(b&&j!==i)unzoom(b)})}
 function zoom(i){const ms=S.map((m,j)=>[m,j]).filter(([m])=>full(m));
  fill(reel,...ms.map(([m,j])=>{const s=document.createElement('div'),v=document.createElement('div'),p=document.createElement('p');s.className='s';s.dataset.m=j+1+'月';v.className='v';p.textContent=m.cap||'';
-  if(m.img){const g=new Image;g.src=m.img;g.alt=`${j+1}月 ${m.cap||'photo'}`;v.append(g);v.onclick=e=>{if(v.classList.contains('z'))return unzoom(v);const r=g.getBoundingClientRect(),o=v.getBoundingClientRect(),k=2.5,fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;v.style.cssText=`width:${o.width}px;height:${o.height}px`;v.classList.add('z');g.style.width=r.width*k+'px';v.scrollLeft=fx*r.width*k-o.width/2;v.scrollTop=fy*r.height*k-o.height/2}}
+  if(m.img){const g=new Image;if((m.z||1)>1||Math.abs((m.x??.5)-.5)>.01||Math.abs((m.y??.5)-.5)>.01)img(m.img).then(e=>{const k=Math.min(e.width,e.height)/(m.z||1),c=document.createElement('canvas');c.width=c.height=900;c.getContext('2d').drawImage(e,(e.width-k)*(m.x??.5),(e.height-k)*(m.y??.5),k,k,0,0,900,900);g.src=c.toDataURL('image/jpeg',.9)}).catch(()=>{g.src=m.img});else g.src=m.img;g.alt=`${j+1}月 ${m.cap||'photo'}`;v.append(g);v.onclick=e=>{if(v.classList.contains('z'))return unzoom(v);const r=g.getBoundingClientRect(),o=v.getBoundingClientRect(),k=2.5,fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;v.style.cssText=`width:${o.width}px;height:${o.height}px`;v.classList.add('z');g.style.width=r.width*k+'px';v.scrollLeft=fx*r.width*k-o.width/2;v.scrollTop=fy*r.height*k-o.height/2}}
   else{const t=document.createElement('span');t.className='t';t.textContent=m.word;v.style.cursor='default';v.append(t)}
   s.append(v,p);return s}));
  show('zoom');reel.scrollLeft=Math.max(0,ms.findIndex(([,j])=>j===i))*reel.clientWidth;tick();$('zm').focus({preventScroll:true})}
